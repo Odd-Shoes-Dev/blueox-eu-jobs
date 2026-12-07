@@ -14,6 +14,7 @@ const Jobs: React.FC = () => {
   const [selectedJobType, setSelectedJobType] = useState('');
   const [selectedSalaryType, setSelectedSalaryType] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
   useEffect(() => {
     fetchJobs();
@@ -257,7 +258,11 @@ const Jobs: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto">
               {filteredJobs.map((job) => (
-                <div key={job.id} className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                <div
+                  key={job.id}
+                  onClick={() => setSelectedJob(job)}
+                  className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start mb-3 sm:mb-4 gap-2">
                     <div className="min-w-0 flex-1">
                       <h3 className="font-space font-bold text-lg sm:text-xl text-navy mb-1 truncate">{job.title}</h3>
@@ -287,10 +292,19 @@ const Jobs: React.FC = () => {
                     </div>
                   )}
 
+                  <button
+                    type="button"
+                    onClick={() => setSelectedJob(job)}
+                    className="w-full mb-2 text-coral border border-coral py-2 sm:py-2.5 rounded-lg font-space font-semibold hover:bg-coral/5 transition flex items-center justify-center text-sm sm:text-base"
+                  >
+                    View Details
+                  </button>
+
                   <a
                     href={WHATSAPP_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
                     className="w-full bg-coral text-white py-2.5 sm:py-3 rounded-lg font-space font-semibold hover:bg-coral-dark transition flex items-center justify-center text-sm sm:text-base"
                   >
                     Apply to Job <ExternalLink className="w-3 sm:w-4 h-3 sm:h-4 ml-2" />
@@ -321,6 +335,73 @@ const Jobs: React.FC = () => {
           </a>
         </div>
       </section>
+
+      {selectedJob && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => setSelectedJob(null)}
+        >
+          <div
+            className="bg-white rounded-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-8 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedJob(null)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
+            </button>
+
+            <h3 className="font-space font-bold text-xl sm:text-2xl text-navy mb-1 pr-8">{selectedJob.title}</h3>
+            {selectedJob.company && (
+              <div className="flex items-center text-gray-500 text-sm mb-3">
+                <Building className="w-4 h-4 mr-1 flex-shrink-0" />
+                {selectedJob.company}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
+              <span className="bg-coral/10 text-coral text-xs font-semibold px-2 sm:px-3 py-1 rounded-full">
+                {selectedJob.job_type}
+              </span>
+              <span className="flex items-center text-gray-600 text-xs sm:text-sm">
+                <MapPin className="w-3 sm:w-4 h-3 sm:h-4 mr-1 text-coral flex-shrink-0" />
+                {selectedJob.location}, {selectedJob.country}
+              </span>
+            </div>
+
+            {selectedJob.salary_range && (
+              <div className="flex items-center text-navy font-semibold text-sm mb-4 bg-green-50 px-3 py-2 rounded-lg">
+                <DollarSign className="w-4 h-4 mr-2 text-green-600 flex-shrink-0" />
+                <span className="text-green-700">{selectedJob.salary_range}</span>
+              </div>
+            )}
+
+            <div className="mb-4">
+              <h4 className="font-space font-semibold text-navy text-sm sm:text-base mb-1">Description</h4>
+              <p className="text-gray-700 text-sm sm:text-base whitespace-pre-line">{selectedJob.description}</p>
+            </div>
+
+            {selectedJob.requirements && (
+              <div className="mb-6">
+                <h4 className="font-space font-semibold text-navy text-sm sm:text-base mb-1">Requirements</h4>
+                <p className="text-gray-700 text-sm sm:text-base whitespace-pre-line">{selectedJob.requirements}</p>
+              </div>
+            )}
+
+            <a
+              href={WHATSAPP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full bg-coral text-white py-2.5 sm:py-3 rounded-lg font-space font-semibold hover:bg-coral-dark transition flex items-center justify-center text-sm sm:text-base"
+            >
+              Apply to Job <ExternalLink className="w-3 sm:w-4 h-3 sm:h-4 ml-2" />
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
